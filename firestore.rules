@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && profile().isAdmin == true; }
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid)) && profile().isVerified == true; }
+
+    // Profil: pengguna hanya boleh membuat/ubah profilnya sendiri dan tidak boleh menjadikan diri admin.
+    match /profiles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.isAdmin == false;
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.isAdmin == resource.data.isAdmin;
+      allow write: if isAdmin();
+    }
+
+    // Konten publik (tamu boleh membaca yang sudah disetujui)
+    match /members/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending');
+      allow update: if isAdmin() || (isMember() && resource.data.ownerUid == request.auth.uid && request.resource.data.status == resource.data.status);
+      allow delete: if isAdmin();
+    }
+    match /notes/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+    match /lapak/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+    match /wall/{id} {
+      allow read: if resource.data.approved == true || isAdmin();
+      allow create: if isAdmin() || (isMember() && request.resource.data.approved == false);
+      allow update, delete: if isAdmin();
+    }
+    // Identitas asli penulis (termasuk anonim): hanya admin yang bisa membaca.
+    match /wallPrivate/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (isMember() && request.resource.data.authorUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    match /albums/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin() || (isMember() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+    match /announcements/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Polling: 1 akun = 1 suara, ditegakkan lewat daftar voters per UID.
+    match /polls/{id} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isMember() &&
+        resource.data.status == 'open' &&
+        !(request.auth.uid in resource.data.get('voters', [])) &&
+        request.auth.uid in request.resource.data.voters &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])
+      );
+    }
+
+    // Obrolan anggota (grup Angkatan 13 dan pesan langsung antar anggota)
+    function inChat(roomId) {
+      return roomId == 'angkatan13' || (request.auth.uid in roomId.split('_'));
+    }
+
+    match /chats/{roomId} {
+      allow read: if isMember() && (
+        roomId == 'angkatan13' ||
+        request.auth.uid in resource.data.members
+      );
+      allow create, update: if isMember() && inChat(roomId);
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if isMember() && inChat(roomId);
+        allow create: if isMember() && inChat(roomId)
+                      && request.resource.data.senderUid == request.auth.uid;
+        allow update: if isMember() && inChat(roomId) && (
+          (
+            resource.data.senderUid == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt', 'deleted'])
+          ) || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'hiddenFor', 'starredBy']) &&
+            (!('hiddenFor' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              request.resource.data.hiddenFor.toSet().difference(resource.data.get('hiddenFor', []).toSet()).hasOnly([request.auth.uid])) &&
+            (!('starredBy' in request.resource.data.diff(resource.data).affectedKeys()) ||
+              (request.resource.data.starredBy.toSet().difference(resource.data.get('starredBy', []).toSet()).hasOnly([request.auth.uid]) &&
+               resource.data.get('starredBy', []).toSet().difference(request.resource.data.starredBy.toSet()).hasOnly([request.auth.uid])))
+          )
+        );
+        allow delete: if false;
+      }
+    }
+  }
+}

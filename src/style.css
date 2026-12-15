@@ -1,0 +1,427 @@
+@import "tailwindcss";
+
+/*
+  NevuaHub — Apple Liquid Glass + Daylight Sky Material System
+  Lapisan material:
+    0. Kanvas langit cerah yang lembut (foto awan + lapisan cahaya putih)
+    1. Liquid Glass Chrome (navbar melayang, tab segmen, bar aksi)
+    2. Liquid Glass Card / Sheet (panel tembus cahaya dengan kilau tepi atas)
+    3. Tinta Apple (#1d1d1f, #6e6e73) dan aksen biru Apple (#0071e3 / #007aff)
+*/
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-cloud-white: #f5f7fa;
+  --color-sky-mist: #eaf4ff;
+  --color-horizon: #d8ecff;
+  --color-cerulean: #007aff;
+  --color-cerulean-deep: #0071e3;
+  --color-horizon-blue: #0058b9;
+  --color-slate-mist: #6e6e73;
+  --color-slate-body: #424245;
+  --color-deep-slate: #1d1d1f;
+  --color-line: rgba(29, 29, 31, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #eaf3fb;
+  color: #1d1d1f;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- Material Apple Liquid Glass ---------- */
+
+/* Panel kaca utama: bening, refleksi tepi atas halus, elevasi lembut */
+.apple-glass,
+.card,
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.48) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(29, 29, 31, 0.03),
+    0 10px 30px -12px rgba(15, 35, 66, 0.09),
+    0 1px 2px rgba(15, 35, 66, 0.04);
+}
+
+/* Chrome kaca melayang (navbar, popover, toolbar, modal) */
+.apple-chrome {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 36px -10px rgba(15, 35, 66, 0.14),
+    0 2px 6px rgba(15, 35, 66, 0.05);
+}
+
+/* Permukaan kaca lebih padat untuk modal & formulir agar teks sangat kontras */
+.apple-sheet {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(248, 251, 255, 0.82) 100%
+  );
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 24px 64px -16px rgba(15, 35, 66, 0.22),
+    0 2px 8px rgba(15, 35, 66, 0.06);
+}
+
+/* Permukaan kaca tipis untuk kartu anak / elemen di dalam panel */
+.apple-tile {
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Kontrol segmen khas Apple */
+.apple-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: rgba(118, 118, 128, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.apple-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #424245;
+  transition:
+    background-color 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.apple-segment-btn:hover {
+  color: #1d1d1f;
+}
+.apple-segment-btn[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d1d1f;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* Interaksi hover halus ala Apple */
+.updraft {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+.updraft:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 18px 40px -14px rgba(15, 35, 66, 0.14),
+    0 2px 6px rgba(15, 35, 66, 0.05);
+}
+
+.zoom-frame {
+  overflow: hidden;
+}
+.zoom-frame > img {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .zoom-frame > img,
+.zoom-frame:hover > img {
+  transform: scale(1.035);
+}
+
+/* ---------- Tombol kapsul Apple ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-primary {
+  background: #0071e3;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 14px -4px rgba(0, 113, 227, 0.45);
+}
+.btn-primary:hover {
+  background: #0077ed;
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  color: #1d1d1f;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 10px -4px rgba(15, 35, 66, 0.1);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #0071e3;
+  outline-offset: 2px;
+}
+
+/* Chip filter kaca */
+.chip {
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #424245;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease;
+}
+.chip:hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: #1d1d1f;
+}
+.chip[aria-pressed="true"] {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+  color: #fff;
+}
+
+@layer components {
+  /* Input kaca halus (dalam layer components agar utilitas pl-9 / pl-10 selalu menang) */
+  .field {
+    width: 100%;
+    padding: 0.625rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid rgba(29, 29, 31, 0.1);
+    background: rgba(255, 255, 255, 0.78);
+    font-size: 0.875rem;
+    color: #1d1d1f;
+    box-shadow: inset 0 1px 2px rgba(15, 35, 66, 0.03);
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .field::placeholder {
+    color: #86868b;
+  }
+  .field:focus {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    outline: none;
+  }
+}
+
+/* ---------- Animasi fungsional & mikro-interaksi ---------- */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-enter] {
+  animation: enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-enter="2"] {
+  animation-delay: 0.09s;
+}
+[data-enter="3"] {
+  animation-delay: 0.18s;
+}
+
+.digit-flip-enter-active,
+.digit-flip-leave-active {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+.digit-flip-enter-from {
+  transform: translateY(-42%);
+  opacity: 0;
+}
+.digit-flip-leave-to {
+  transform: translateY(42%);
+  opacity: 0;
+}
+.digit-cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.filter-move {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.filter-enter-active {
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.filter-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  position: absolute;
+}
+.filter-enter-from,
+.filter-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 1s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.vinyl-spin {
+  animation: spin-slow 9s linear infinite;
+}
+
+@keyframes sparkle-out {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0);
+    opacity: 0;
+  }
+}
+.sparkle {
+  animation: sparkle-out 0.9s ease-out forwards;
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.95) translateY(4px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+.pop-in {
+  animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.progress-fluid {
+  background: linear-gradient(90deg, #007aff 0%, #38bdf8 100%);
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.18s ease;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+::selection {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
