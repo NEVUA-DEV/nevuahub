@@ -96,8 +96,8 @@ export const useNevuaStore = defineStore('nevua', {
     pendingWall: (s) => s.wall.filter((w) => !w.approved),
     pendingNotes: (s) => s.notes.filter((n) => n.status === 'pending'),
     openPolls: (s) => s.polls.filter((p) => p.status === 'open'),
-    awards: (s) => s.polls.filter((p) => p.type === 'award'),
-    quickPolls: (s) => s.polls.filter((p) => p.type === 'poll'),
+    awards: (s) => s.polls.filter((p) => p.type === 'award').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+    quickPolls: (s) => s.polls.filter((p) => p.type === 'poll').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
     sortedCountdownAgendas: (s): CountdownAgenda[] => {
       if (s.countdownAgendas.length) {
         return [...s.countdownAgendas].sort((a, b) => Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary)))
@@ -514,6 +514,37 @@ export const useNevuaStore = defineStore('nevua', {
         const { id, ...rest } = album
         await addDoc(collection(db!, 'albums'), rest)
       }
+    },
+
+    async submitPoll(data: { type: Poll['type']; title: string; desc?: string; options: string[] }) {
+      if (!this.isMember || !this.user) return
+      const cleanOpts = [...new Set(data.options.map((o) => o.trim()).filter(Boolean))]
+      if (!data.title.trim() || cleanOpts.length < 2) return
+      const poll: Poll = {
+        id: `p-${Date.now()}`,
+        type: data.type,
+        title: data.title.trim(),
+        desc: data.desc?.trim() || '',
+        options: cleanOpts,
+        votes: {},
+        status: 'open',
+        createdAt: Date.now(),
+        creatorUid: this.user.uid,
+        creatorName: this.user.name,
+      }
+      if (this.demoMode) {
+        this.polls.unshift(poll)
+      } else {
+        const { id, ...rest } = poll
+        await addDoc(collection(db!, 'polls'), rest)
+      }
+    },
+
+    async deletePoll(id: string) {
+      const target = this.polls.find((p) => p.id === id)
+      if (!target) return
+      if (!this.isAdmin && (!this.isMember || target.creatorUid !== this.user?.uid)) return
+      await this.adminDelete('polls', id)
     },
 
     async submitLapakItem(data: Partial<LapakItem>) {

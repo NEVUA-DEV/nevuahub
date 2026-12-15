@@ -52,10 +52,19 @@ service cloud.firestore {
     match /announcements/{id} { allow read: if true; allow write: if isAdmin(); }
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
 
-    // Polling: 1 akun = 1 suara, ditegakkan lewat daftar voters per UID.
+    // Polling: anggota terverifikasi boleh membuat polling terbuka dan hanya boleh memilih 1 kali per akun.
     match /polls/{id} {
       allow read: if true;
-      allow create, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        isMember() &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.creatorUid == request.auth.uid &&
+        request.resource.data.options is list &&
+        request.resource.data.options.size() >= 2 &&
+        request.resource.data.votes is map &&
+        request.resource.data.votes.size() == 0
+      );
+      allow delete: if isAdmin() || (isMember() && resource.data.creatorUid == request.auth.uid);
       allow update: if isAdmin() || (
         isMember() &&
         resource.data.status == 'open' &&

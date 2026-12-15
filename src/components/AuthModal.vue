@@ -159,7 +159,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <input
               v-model="code"
               type="text"
-              placeholder="Contoh: NEVUA13"
+              placeholder="Contoh:apalah"
               class="field pl-10 uppercase tracking-widest"
             />
           </div>

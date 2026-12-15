@@ -82,6 +82,8 @@ export interface Poll {
   voters?: string[]
   status: PollStatus
   createdAt: number
+  creatorUid?: string
+  creatorName?: string
 }
 
 export interface WallPost {

@@ -186,9 +186,9 @@ async function addAnnouncement() {
 }
 
 async function createPoll() {
-  const opts = newPoll.value.options.split(',').map((o) => o.trim()).filter(Boolean)
+  const opts = [...new Set(newPoll.value.options.split(/[\n,]+/).map((o) => o.trim()).filter(Boolean))]
   if (!newPoll.value.title.trim() || opts.length < 2) {
-    showError('Isi judul dan minimal dua pilihan dipisah koma.')
+    showError('Isi judul dan minimal dua pilihan yang berbeda.')
     return
   }
   await runAction(async () => {
@@ -200,6 +200,8 @@ async function createPoll() {
       votes: {},
       status: 'open',
       createdAt: Date.now(),
+      creatorUid: store.user?.uid || '',
+      creatorName: store.user?.name || 'Admin NEVUA',
     })
     newPoll.value = { type: 'award', title: '', desc: '', options: '' }
   }, 'Voting baru dibuka.')
@@ -500,6 +502,7 @@ const pendingCount = computed(
             <h3 class="font-bold text-deep-slate">{{ p.title }}</h3>
             <p class="text-xs text-slate-mist tabular-nums">
               {{ Object.values(p.votes).reduce((a, b) => a + b, 0) }} suara
+              <span v-if="p.creatorName"> · oleh {{ p.creatorName }}</span>
             </p>
           </div>
           <div class="flex gap-2">
