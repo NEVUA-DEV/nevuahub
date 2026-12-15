@@ -25,3 +25,5 @@ dist-ssr
 
 #environmemt variables
 .env
+*.env
+*.env*
