@@ -86,8 +86,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <span class="text-xs font-semibold text-slate-body">Asrama</span>
         <select v-model="form.asrama" class="mt-1 field">
           <option value="">Pilih asrama</option>
-          <option>Al-Faruq</option>
-          <option>Aisyah</option>
+          <option>10</option>
+          <option>11</option>
+          <option>Udah Pindah</option>
         </select>
       </label>
       <label class="block">
