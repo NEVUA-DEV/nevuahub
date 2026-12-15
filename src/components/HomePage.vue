@@ -169,7 +169,7 @@ function initials(name: string) {
               <p v-else class="text-xs text-slate-mist">Belum ada profil anggota yang terdaftar.</p>
             </div>
             <p class="mt-5 text-xs text-slate-mist">
-              Cari berdasarkan kota asal, asrama, atau kelas.
+              Cari berdasarkan rumah, asrama, atau kelas.
             </p>
           </RouterLink>
 

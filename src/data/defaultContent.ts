@@ -23,7 +23,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   yearbook: {
     eyebrow: 'Angkatan 13',
     title: 'Direktori Anggota',
-    description: 'Profil teman seangkatan lengkap dengan asal daerah, asrama, kelas, dan kontak media sosial.',
+    description: 'Profil teman seangkatan lengkap dengan rumah, asrama, kelas, dan kontak media sosial.',
   },
   awards: {
     eyebrow: 'Suara angkatan',
@@ -33,7 +33,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   wall: {
     eyebrow: 'Papan pesan',
     title: 'Wall of Memories',
-    description: 'Kesan, doa, dan catatan dari teman seangkatan. Setiap kiriman tampil setelah disetujui admin.',
+    description: 'Kesan, doa, dan catatan dari Teman. Setiap kiriman tampil setelah disetujui admin.',
   },
   studyHub: {
     eyebrow: 'Belajar',
@@ -43,13 +43,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   lapak: {
     eyebrow: 'Merch dan usaha',
     title: 'Lapak Nevua',
-    description: 'Merchandise resmi angkatan serta usaha dan jasa dari teman seangkatan.',
+    description: 'Yang mau Jualan Sama Nawarin Jasa',
   },
   soundtrack: {
     eyebrow: 'Audio',
     title: 'Soundtrack Angkatan',
     description:
-      "Playlist kolaboratif Spotify dan YouTube berisi lagu yang sering diputar saat kegiatan di Ma'had.",
+      "Playlist Bareng satu Angkatan.",
   },
   footer: {
     tagline: "Angkatan 13 Ma'had Babussalam",

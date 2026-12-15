@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import {
   Bell,
   Check,
-  FilePenLine,
   Image as ImageIcon,
   Megaphone,
   MessagesSquare,
@@ -18,13 +17,12 @@ import {
   X,
 } from 'lucide-vue-next'
 import { useNevuaStore } from '../stores/nevua'
-import AdminContentTab from './admin/AdminContentTab.vue'
 import AdminCountdownCard from './admin/AdminCountdownCard.vue'
 import AdminVaultTab from './admin/AdminVaultTab.vue'
 import type { WallPost } from '../types'
 
 const store = useNevuaStore()
-const activeTab = ref<'content' | 'wall' | 'notes' | 'info' | 'polls' | 'sound' | 'yearbook' | 'galeri' | 'lapak'>('content')
+const activeTab = ref<'wall' | 'notes' | 'info' | 'polls' | 'sound' | 'yearbook' | 'galeri' | 'lapak'>('info')
 const notice = ref('')
 const errorMsg = ref('')
 
@@ -42,7 +40,6 @@ function showError(msg: string, err?: unknown) {
 }
 
 const tabs = [
-  { id: 'content', label: 'Tulis Konten', icon: FilePenLine },
   { id: 'info', label: 'Info & Timer', icon: Megaphone },
   { id: 'galeri', label: 'Memory Vault', icon: ImageIcon },
   { id: 'yearbook', label: 'Yearbook', icon: Users },
@@ -307,14 +304,6 @@ const pendingCount = computed(
       </div>
     </div>
 
-    <!-- TULIS KONTEN ADMIN -->
-    <AdminContentTab
-      v-if="activeTab === 'content'"
-      @notice="showNotice"
-      @error="(m) => showError(m)"
-      @open-tab="(t) => (activeTab = t)"
-    />
-
     <!-- YEARBOOK ADMIN -->
     <section v-if="activeTab === 'yearbook'" class="grid gap-5 lg:grid-cols-5">
       <div class="apple-glass p-6 lg:col-span-2 h-fit">
@@ -325,12 +314,13 @@ const pendingCount = computed(
           <input v-model="newMember.nama" required placeholder="Nama lengkap" class="field" />
           <div class="grid grid-cols-2 gap-2">
             <input v-model="newMember.panggilan" placeholder="Panggilan" class="field" />
-            <input v-model="newMember.asalDaerah" placeholder="Asal kota" class="field" />
+            <input v-model="newMember.asalDaerah" placeholder="Rumah" class="field" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select v-model="newMember.asrama" class="field">
-              <option>Al-Faruq</option>
-              <option>Aisyah</option>
+              <option>10</option>
+              <option>11</option>
+              <option>Udah Pindah</option>
             </select>
             <input v-model="newMember.kelas" placeholder="Kelas (cth: XI IPA 1)" class="field" />
           </div>
@@ -410,7 +400,6 @@ const pendingCount = computed(
       v-if="activeTab === 'galeri'"
       @notice="showNotice"
       @error="(m) => showError(m)"
-      @open-content="activeTab = 'content'"
     />
 
     <!-- ANNOUNCEMENTS + COUNTDOWN -->

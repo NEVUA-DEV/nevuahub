@@ -20,7 +20,7 @@ function onSaved(isPending: boolean) {
 }
 
 const groups = computed(() => [
-  { key: 'asal' as const, label: 'Kota', items: store.uniqueAsal },
+  { key: 'asal' as const, label: 'Rumah', items: store.uniqueAsal },
   { key: 'asrama' as const, label: 'Asrama', items: store.uniqueAsrama },
   { key: 'kelas' as const, label: 'Kelas', items: store.uniqueKelas },
 ])
@@ -100,7 +100,7 @@ function initials(name: string) {
           <input
             v-model="search"
             type="text"
-            placeholder="Cari nama, panggilan, atau kota asal"
+            placeholder="Cari nama, panggilan, atau rumah"
             class="field !rounded-full pl-10"
           />
         </div>

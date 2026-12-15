@@ -80,7 +80,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <input v-model="form.panggilan" class="mt-1 field" />
       </label>
       <label class="block">
-        <span class="text-xs font-semibold text-slate-body">Asal daerah</span>
+        <span class="text-xs font-semibold text-slate-body">Rumah</span>
         <input v-model="form.asalDaerah" class="mt-1 field" />
       </label>
       <label class="block">

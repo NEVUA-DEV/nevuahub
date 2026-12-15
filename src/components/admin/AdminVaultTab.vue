@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, ExternalLink, FilePenLine, FolderOpen, Image as ImageIcon, Pencil, Plus, Save, Trash2, X } from 'lucide-vue-next'
+import { Check, ExternalLink, FolderOpen, Image as ImageIcon, Pencil, Plus, Save, Trash2, X } from 'lucide-vue-next'
 import { useNevuaStore } from '../../stores/nevua'
 import { isValidHttpUrl, safeHttpUrl } from '../../utils/url'
 import type { Album, Category } from '../../types'
@@ -8,7 +8,6 @@ import type { Album, Category } from '../../types'
 const emit = defineEmits<{
   (e: 'notice', msg: string): void
   (e: 'error', msg: string): void
-  (e: 'openContent'): void
 }>()
 
 const store = useNevuaStore()
@@ -170,15 +169,6 @@ async function runModeration(fn: () => Promise<void>, okMsg: string) {
         </button>
       </form>
 
-      <div class="pt-3 border-t border-black/6">
-        <button
-          type="button"
-          class="btn btn-ghost w-full !py-2 text-xs"
-          @click="emit('openContent')"
-        >
-          <FilePenLine :size="13" /> Edit tulisan &amp; catatan halaman Memory Vault
-        </button>
-      </div>
     </div>
 
     <div class="lg:col-span-3 space-y-4">
