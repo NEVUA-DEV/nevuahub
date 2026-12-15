@@ -137,6 +137,17 @@ export interface Soundtrack {
   memories: { id: string; judul: string; cerita: string }[]
 }
 
+export interface SoundtrackPlaylist {
+  id: string
+  title: string
+  platform: 'spotify' | 'youtube'
+  embedUrl: string
+  submittedBy: string
+  ownerUid: string
+  createdAt: number
+  status: 'approved' | 'pending' | 'rejected'
+}
+
 export interface UserProfile {
   uid: string
   email: string

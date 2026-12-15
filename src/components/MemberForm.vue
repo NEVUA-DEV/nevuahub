@@ -5,7 +5,7 @@ import { useNevuaStore } from '../stores/nevua'
 import type { Member } from '../types'
 
 const props = defineProps<{ member: Member | null }>()
-const emit = defineEmits<{ (e: 'close'): void; (e: 'saved', pending: boolean): void }>()
+const emit = defineEmits<{ (e: 'close'): void; (e: 'saved'): void }>()
 const store = useNevuaStore()
 const saving = ref(false)
 const error = ref('')
@@ -29,8 +29,7 @@ async function save() {
   saving.value = true
   try {
     await store.upsertMemberProfile({ ...form, id: props.member?.id })
-    const isPending = !props.member && !store.demoMode && !store.isAdmin
-    emit('saved', isPending)
+    emit('saved')
     emit('close')
   } catch (e) {
     console.error('Gagal menyimpan profil', e)

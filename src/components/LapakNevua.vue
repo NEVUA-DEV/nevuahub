@@ -92,7 +92,7 @@ const stockStyle = (stok: string) =>
       v-if="sent"
       class="max-w-2xl mb-6 px-4 py-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 text-sm"
     >
-      Item terkirim dan akan tampil setelah ditinjau admin.
+      Item langsung tampil di lapak. Admin dapat menghapus penawaran yang tidak sesuai.
     </p>
 
     <Transition name="fade">

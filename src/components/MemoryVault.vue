@@ -55,7 +55,6 @@ async function submitDrive() {
 
   submitting.value = true
   try {
-    const isDirect = store.demoMode || store.isAdmin
     await store.submitAlbum({
       judul: form.value.judul,
       deskripsi: form.value.deskripsi,
@@ -73,9 +72,7 @@ async function submitDrive() {
       photosText: '',
     }
     showForm.value = false
-    sentNotice.value = isDirect
-      ? 'Album dan tautan Drive berhasil ditambahkan ke Memory Vault.'
-      : 'Tautan Drive terkirim. Album akan tampil setelah disetujui admin.'
+    sentNotice.value = 'Album dan tautan Drive langsung tampil di Memory Vault.'
     window.setTimeout(() => (sentNotice.value = ''), 4500)
   } catch (err) {
     console.error('Gagal mengirim link Drive', err)

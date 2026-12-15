@@ -77,7 +77,7 @@ function timeAgo(ts: number) {
         </button>
       </div>
       <p v-if="sent" class="mt-3 flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
-        <ShieldCheck :size="14" /> Pesan terkirim dan menunggu persetujuan admin.
+        <ShieldCheck :size="14" /> Pesan langsung tampil. Admin dapat menghapus kiriman yang tidak sesuai.
       </p>
     </div>
 

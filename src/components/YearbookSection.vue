@@ -12,10 +12,8 @@ const filters = reactive({ asal: '', asrama: '', kelas: '' })
 const editing = ref<Member | 'new' | null>(null)
 const savedNotice = ref('')
 
-function onSaved(isPending: boolean) {
-  savedNotice.value = isPending
-    ? 'Profil terkirim dan menunggu persetujuan admin.'
-    : 'Profil berhasil disimpan.'
+function onSaved() {
+  savedNotice.value = 'Profil langsung tampil di direktori.'
   window.setTimeout(() => (savedNotice.value = ''), 4000)
 }
 

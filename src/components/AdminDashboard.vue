@@ -254,6 +254,7 @@ const pendingCount = computed(
     store.pendingAlbums.length +
     store.pendingWall.length +
     store.pendingNotes.length +
+    store.pendingSoundtrackPlaylists.length +
     store.members.filter((m) => m.status === 'pending').length +
     store.lapak.filter((l) => l.status === 'pending').length,
 )
@@ -788,6 +789,78 @@ const pendingCount = computed(
           </div>
           <p v-if="!soundForm.memories.length" class="text-xs text-slate-mist">Belum ada catatan lagu.</p>
         </div>
+      </div>
+
+      <div class="apple-glass p-6 space-y-3 lg:col-span-2">
+        <h2 class="font-bold text-base text-deep-slate">
+          Playlist menunggu persetujuan ({{ store.pendingSoundtrackPlaylists.length }})
+        </h2>
+        <article
+          v-for="playlist in store.pendingSoundtrackPlaylists"
+          :key="playlist.id"
+          class="apple-tile flex flex-wrap items-center justify-between gap-3 p-3.5"
+        >
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-deep-slate">{{ playlist.title }}</p>
+            <p class="text-xs text-slate-mist capitalize">{{ playlist.platform }} · {{ playlist.submittedBy }}</p>
+            <a
+              :href="playlist.embedUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs text-cerulean-deep hover:underline"
+            >
+              Buka playlist
+            </a>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="w-9 h-9 rounded-full grid place-items-center text-emerald-700 hover:bg-emerald-500/10"
+              aria-label="Setujui playlist"
+              @click="runAction(() => store.adminUpdate('soundtrackPlaylists', playlist.id, { status: 'approved' }), 'Playlist disetujui.')"
+            >
+              <Check :size="16" />
+            </button>
+            <button
+              type="button"
+              class="w-9 h-9 rounded-full grid place-items-center text-rose-600 hover:bg-rose-500/10"
+              aria-label="Tolak playlist"
+              @click="runAction(() => store.adminDelete('soundtrackPlaylists', playlist.id), 'Playlist ditolak dan dihapus.')"
+            >
+              <X :size="16" />
+            </button>
+          </div>
+        </article>
+        <p v-if="!store.pendingSoundtrackPlaylists.length" class="text-sm text-slate-mist">
+          Tidak ada playlist yang menunggu persetujuan.
+        </p>
+      </div>
+
+      <div class="apple-glass p-6 space-y-3 lg:col-span-2">
+        <h2 class="font-bold text-base text-deep-slate">
+          Playlist anggota yang sedang tayang ({{ store.approvedSoundtrackPlaylists.length }})
+        </h2>
+        <article
+          v-for="playlist in store.approvedSoundtrackPlaylists"
+          :key="playlist.id"
+          class="apple-tile flex flex-wrap items-center justify-between gap-3 p-3.5"
+        >
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-deep-slate">{{ playlist.title }}</p>
+            <p class="text-xs text-slate-mist capitalize">{{ playlist.platform }} · {{ playlist.submittedBy }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn !py-1.5 !px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs"
+            aria-label="Tarik playlist dari publik"
+            @click="runAction(() => store.adminDelete('soundtrackPlaylists', playlist.id), 'Playlist ditarik dari publik.')"
+          >
+            <Trash2 :size="14" /> Tarik dari publik
+          </button>
+        </article>
+        <p v-if="!store.approvedSoundtrackPlaylists.length" class="text-sm text-slate-mist">
+          Belum ada playlist anggota yang tayang.
+        </p>
       </div>
     </section>
   </div>

@@ -36,7 +36,7 @@ const primaryLinks = [
 const moreLinks = [
   { to: '/wall', label: 'Wall of Memories', desc: 'Papan pesan terbuka dan anonim', icon: MessagesSquare },
   { to: '/arsip', label: 'Arsip Belajar', desc: 'Rangkuman dan kisi-kisi ujian', icon: BookOpen },
-  { to: '/lapak', label: 'Lapak Nevua', desc: 'Merch angkatan dan usaha teman', icon: ShoppingBag },
+  { to: '/lapak', label: 'Lapak Nevua', desc: 'Usaha dan jasa teman', icon: ShoppingBag },
   { to: '/soundtrack', label: 'Soundtrack', desc: 'Playlist Spotify dan YouTube', icon: Music },
 ]
 

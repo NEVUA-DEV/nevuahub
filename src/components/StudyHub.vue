@@ -95,7 +95,7 @@ async function submit() {
       v-if="sent"
       class="max-w-2xl mb-6 px-4 py-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 text-sm"
     >
-      Materi terkirim. Tautan akan tampil setelah disetujui admin.
+      Materi langsung tampil. Admin dapat menghapus materi yang tidak sesuai.
     </p>
 
     <Transition name="fade">

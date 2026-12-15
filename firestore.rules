@@ -15,26 +15,26 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Konten publik (tamu boleh membaca yang sudah disetujui)
+    // Kiriman anggota langsung tampil; admin dapat menghapus konten yang tidak sesuai.
     match /members/{id} {
       allow read: if resource.data.status == 'approved' || isAdmin();
-      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending');
+      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'approved');
       allow update: if isAdmin() || (isMember() && resource.data.ownerUid == request.auth.uid && request.resource.data.status == resource.data.status);
       allow delete: if isAdmin();
     }
     match /notes/{id} {
       allow read: if resource.data.status == 'approved' || isAdmin();
-      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'pending');
+      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'approved');
       allow update, delete: if isAdmin();
     }
     match /lapak/{id} {
       allow read: if resource.data.status == 'approved' || isAdmin();
-      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'pending');
+      allow create: if isAdmin() || (isMember() && request.resource.data.status == 'approved');
       allow update, delete: if isAdmin();
     }
     match /wall/{id} {
       allow read: if resource.data.approved == true || isAdmin();
-      allow create: if isAdmin() || (isMember() && request.resource.data.approved == false);
+      allow create: if isAdmin() || (isMember() && request.resource.data.approved == true);
       allow update, delete: if isAdmin();
     }
     // Identitas asli penulis (termasuk anonim): hanya admin yang bisa membaca.
@@ -46,11 +46,32 @@ service cloud.firestore {
 
     match /albums/{id} {
       allow read: if resource.data.status == 'approved' || isAdmin() || (isMember() && resource.data.ownerUid == request.auth.uid);
-      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'pending');
+      allow create: if isAdmin() || (isMember() && request.resource.data.ownerUid == request.auth.uid && request.resource.data.status == 'approved');
       allow update, delete: if isAdmin();
     }
     match /announcements/{id} { allow read: if true; allow write: if isAdmin(); }
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /soundtrackPlaylists/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isAdmin() || (
+        isMember() &&
+        request.resource.data.keys().hasOnly(['title', 'platform', 'embedUrl', 'submittedBy', 'ownerUid', 'createdAt', 'status']) &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() > 0 &&
+        request.resource.data.title.size() <= 100 &&
+        request.resource.data.submittedBy is string &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.createdAt is number &&
+        request.resource.data.status == 'approved' &&
+        (
+          (request.resource.data.platform == 'spotify' &&
+            request.resource.data.embedUrl.matches('https://open\\.spotify\\.com/embed/playlist/[A-Za-z0-9]+')) ||
+          (request.resource.data.platform == 'youtube' &&
+            request.resource.data.embedUrl.matches('https://www\\.youtube\\.com/embed/videoseries\\?list=[A-Za-z0-9_-]+'))
+        )
+      );
+      allow update, delete: if isAdmin();
+    }
 
     // Polling: anggota terverifikasi boleh membuat polling terbuka dan hanya boleh memilih 1 kali per akun.
     match /polls/{id} {

@@ -46,6 +46,7 @@ import type {
   LapakItem,
   Announcement,
   Soundtrack,
+  SoundtrackPlaylist,
   CountdownAgenda,
   SiteContent,
 } from '../types'
@@ -68,6 +69,7 @@ export const useNevuaStore = defineStore('nevua', {
     notes: [] as StudyNote[],
     lapak: [] as LapakItem[],
     announcements: [] as Announcement[],
+    soundtrackPlaylists: [] as SoundtrackPlaylist[],
     soundtrack: {
       spotifyEmbed: '',
       youtubeEmbed: '',
@@ -95,6 +97,12 @@ export const useNevuaStore = defineStore('nevua', {
     pendingAlbums: (s) => s.albums.filter((a) => a.status === 'pending'),
     pendingWall: (s) => s.wall.filter((w) => !w.approved),
     pendingNotes: (s) => s.notes.filter((n) => n.status === 'pending'),
+    approvedSoundtrackPlaylists: (s) =>
+      s.soundtrackPlaylists
+        .filter((playlist) => playlist.status === 'approved')
+        .sort((a, b) => b.createdAt - a.createdAt),
+    pendingSoundtrackPlaylists: (s) =>
+      s.soundtrackPlaylists.filter((playlist) => playlist.status === 'pending'),
     openPolls: (s) => s.polls.filter((p) => p.status === 'open'),
     awards: (s) => s.polls.filter((p) => p.type === 'award').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
     quickPolls: (s) => s.polls.filter((p) => p.type === 'poll').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
@@ -296,6 +304,7 @@ export const useNevuaStore = defineStore('nevua', {
       watch('wall', 'wall', { field: 'approved', value: true })
       watch('notes', 'notes', { field: 'status', value: 'approved' })
       watch('lapak', 'lapak', { field: 'status', value: 'approved' })
+      watch('soundtrackPlaylists', 'soundtrackPlaylists', { field: 'status', value: 'approved' })
       watch('announcements', 'announcements')
       if (this.isMember && !admin && this.user?.uid) {
         const myAlbumsQuery = query(collection(db!, 'albums'), where('ownerUid', '==', this.user.uid))
@@ -368,6 +377,7 @@ export const useNevuaStore = defineStore('nevua', {
       this.notes = clone(demoNotes)
       this.lapak = clone(demoLapak)
       this.announcements = clone(demoAnnouncements)
+      this.soundtrackPlaylists = []
       this.soundtrack = clone(demoSoundtrack)
       this.countdownTarget = null
       this.countdownAgendas = []
@@ -419,7 +429,7 @@ export const useNevuaStore = defineStore('nevua', {
         authorName: anonymous ? 'Anonim' : this.user.name,
         authorUid: this.user.uid,
         anonymous,
-        approved: this.isAdmin,
+        approved: true,
         createdAt: Date.now(),
       }
       if (this.demoMode) {
@@ -456,7 +466,7 @@ export const useNevuaStore = defineStore('nevua', {
           funFact: data.funFact || '',
           photoUrl: data.photoUrl || '',
           ownerUid: this.user!.uid,
-          status: this.demoMode || this.isAdmin ? 'approved' : 'pending',
+          status: 'approved',
         }
         if (this.demoMode) {
           this.members.unshift(item)
@@ -474,7 +484,7 @@ export const useNevuaStore = defineStore('nevua', {
         ...data,
         uploader: this.user!.name,
         createdAt: Date.now(),
-        status: this.demoMode || this.isAdmin ? 'approved' : 'pending',
+        status: 'approved',
       }
       if (this.demoMode) {
         this.notes.unshift(note)
@@ -506,7 +516,7 @@ export const useNevuaStore = defineStore('nevua', {
         uploader: this.user.name,
         ownerUid: this.user.uid,
         createdAt: Date.now(),
-        status: this.demoMode || this.isAdmin ? 'approved' : 'pending',
+        status: 'approved',
       }
       if (this.demoMode) {
         this.albums.unshift(album)
@@ -560,7 +570,7 @@ export const useNevuaStore = defineStore('nevua', {
         wa: data.wa || '',
         photoUrl: data.photoUrl || '',
         ownerUid: this.user!.uid,
-        status: this.demoMode || this.isAdmin ? 'approved' : 'pending',
+        status: 'approved',
       }
       if (this.demoMode) {
         this.lapak.unshift(item)
@@ -570,8 +580,70 @@ export const useNevuaStore = defineStore('nevua', {
       }
     },
 
+    async submitSoundtrackPlaylist(data: {
+      title: string
+      platform: SoundtrackPlaylist['platform']
+      url: string
+    }): Promise<'approved'> {
+      if (!this.isMember || !this.user) {
+        throw new Error('Masuk sebagai anggota terverifikasi untuk mengirim playlist.')
+      }
+
+      const title = data.title.trim()
+      if (!title || title.length > 100) {
+        throw new Error('Judul playlist wajib diisi dan maksimal 100 karakter.')
+      }
+
+      let url: URL
+      try {
+        url = new URL(data.url.trim())
+      } catch {
+        throw new Error('Masukkan tautan playlist yang valid.')
+      }
+      if (url.protocol !== 'https:') {
+        throw new Error('Tautan playlist harus menggunakan HTTPS.')
+      }
+
+      let embedUrl: string
+      if (data.platform === 'spotify') {
+        const playlistId = url.hostname === 'open.spotify.com'
+          ? url.pathname.match(/^\/(?:embed\/)?playlist\/([A-Za-z0-9]+)\/?$/)?.[1]
+          : undefined
+        if (!playlistId) {
+          throw new Error('Gunakan tautan playlist dari open.spotify.com.')
+        }
+        embedUrl = `https://open.spotify.com/embed/playlist/${playlistId}`
+      } else {
+        const youtubeHosts = ['youtube.com', 'www.youtube.com', 'music.youtube.com']
+        const playlistId = youtubeHosts.includes(url.hostname.toLowerCase())
+          ? url.searchParams.get('list')
+          : null
+        if (!playlistId || !/^[A-Za-z0-9_-]+$/.test(playlistId)) {
+          throw new Error('Gunakan tautan playlist YouTube yang memiliki ID playlist.')
+        }
+        embedUrl = `https://www.youtube.com/embed/videoseries?list=${playlistId}`
+      }
+
+      const status = 'approved'
+      const playlist: Omit<SoundtrackPlaylist, 'id'> = {
+        title,
+        platform: data.platform,
+        embedUrl,
+        submittedBy: this.user.name,
+        ownerUid: this.user.uid,
+        createdAt: Date.now(),
+        status,
+      }
+      if (this.demoMode) {
+        this.soundtrackPlaylists.unshift({ id: `sp-${Date.now()}`, ...playlist })
+      } else {
+        await addDoc(collection(db!, 'soundtrackPlaylists'), playlist)
+      }
+      return status
+    },
+
     // ---------- ADMIN ----------
-    async adminAdd<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall'>(
+    async adminAdd<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall' | 'soundtrackPlaylists'>(
       coll: K, data: any,
     ) {
       const item = { id: `a-${Date.now()}`, status: 'approved', ...data }
@@ -583,7 +655,7 @@ export const useNevuaStore = defineStore('nevua', {
       }
     },
 
-    async adminUpdate<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall'>(
+    async adminUpdate<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall' | 'soundtrackPlaylists'>(
       coll: K, id: string, data: any,
     ) {
       if (this.demoMode) {
@@ -595,7 +667,7 @@ export const useNevuaStore = defineStore('nevua', {
       }
     },
 
-    async adminDelete<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall'>(
+    async adminDelete<K extends 'members' | 'albums' | 'polls' | 'notes' | 'lapak' | 'announcements' | 'wall' | 'soundtrackPlaylists'>(
       coll: K, id: string,
     ) {
       if (this.demoMode) {
